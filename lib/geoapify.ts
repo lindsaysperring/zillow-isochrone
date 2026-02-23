@@ -2,6 +2,11 @@ import type { IsochroneGeoJSON, TransportMode } from "./types";
 
 const API_KEY = process.env.GEOAPIFY_API_KEY;
 
+// ── In-process isochrone cache ────────────────────────────────────────────────
+// Persists for the lifetime of the server process; avoids duplicate Geoapify
+// calls for the same address + mode + duration combination.
+const isochroneCache = new Map<string, IsochroneGeoJSON>();
+
 if (!API_KEY) {
   console.warn("[geoapify] GEOAPIFY_API_KEY is not set in environment variables.");
 }
@@ -52,6 +57,13 @@ export async function getIsochrone(
   mode: TransportMode,
   durationMinutes: number
 ): Promise<IsochroneGeoJSON> {
+  const cacheKey = `${lat.toFixed(5)},${lon.toFixed(5)},${mode},${durationMinutes}`;
+  const cached = isochroneCache.get(cacheKey);
+  if (cached) {
+    console.log(`[geoapify] isochrone cache hit: ${cacheKey}`);
+    return cached;
+  }
+
   const rangeSeconds = durationMinutes * 60;
 
   const url = new URL("https://api.geoapify.com/v1/isoline");
@@ -65,7 +77,9 @@ export async function getIsochrone(
   const res = await fetch(url.toString(), { cache: "no-store" });
 
   if (res.status === 200) {
-    return (await res.json()) as IsochroneGeoJSON;
+    const result = (await res.json()) as IsochroneGeoJSON;
+    isochroneCache.set(cacheKey, result);
+    return result;
   }
 
   if (res.status === 202) {
@@ -75,7 +89,9 @@ export async function getIsochrone(
     if (!isoId) {
       throw new Error("Received 202 from Geoapify but no isoline id in response.");
     }
-    return pollIsochrone(isoId);
+    const result = await pollIsochrone(isoId);
+    isochroneCache.set(cacheKey, result);
+    return result;
   }
 
   const errText = await res.text().catch(() => res.statusText);

@@ -59,9 +59,11 @@ export async function POST(request: NextRequest) {
 
     // 4. Fetch Zillow rental listings within the bounding box
     const rawListings = await fetchZillowListings(bbox, params);
+    console.log(`[search] ${rawListings.length} total listings fetched from Zillow for bbox=${JSON.stringify(bbox)}`);
 
     // 5. Filter to only listings inside the isochrone polygon
     const listings = filterListingsByPolygon(rawListings, isochrone);
+    console.log(`[search] ${listings.length} listings found inside isochrone`);
 
     return NextResponse.json<SearchResult>({ isochrone, listings, center });
   } catch (err) {

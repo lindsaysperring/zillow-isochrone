@@ -45,9 +45,20 @@ interface MapViewProps {
   isochrone: IsochroneGeoJSON;
   listings: ZillowListing[];
   center: { lat: number; lon: number };
+  hoveredZpid?: string | null;
 }
 
-export default function MapView({ isochrone, listings, center }: MapViewProps) {
+function makeListingIcon(hovered: boolean) {
+  return L.divIcon({
+    html: hovered
+      ? `<div style="background:#f97316;width:18px;height:18px;border-radius:50%;border:2.5px solid white;box-shadow:0 0 6px rgba(0,0,0,.5)"></div>`
+      : `<div style="background:#2563eb;width:12px;height:12px;border-radius:50%;border:2px solid white;box-shadow:0 0 3px rgba(0,0,0,.35)"></div>`,
+    className: "",
+    iconAnchor: hovered ? [9, 9] : [6, 6],
+  });
+}
+
+export default function MapView({ isochrone, listings, center, hoveredZpid }: MapViewProps) {
   return (
     <MapContainer
       center={[center.lat, center.lon]}
@@ -87,7 +98,11 @@ export default function MapView({ isochrone, listings, center }: MapViewProps) {
       {/* Listing markers */}
       {listings.map((listing) =>
         listing.lat != null && listing.lon != null ? (
-          <Marker key={listing.zpid} position={[listing.lat, listing.lon]}>
+          <Marker
+            key={listing.zpid}
+            position={[listing.lat, listing.lon]}
+            icon={makeListingIcon(hoveredZpid === listing.zpid)}
+          >
             <Popup maxWidth={240}>
               <div className="space-y-1 text-sm">
                 <p className="font-semibold text-base">

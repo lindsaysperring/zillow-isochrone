@@ -6,13 +6,19 @@ import type { ZillowListing } from "@/lib/types";
 interface ListingCardProps {
   listing: ZillowListing;
   highlighted?: boolean;
+  hovered?: boolean;
   onClick?: () => void;
+  onMouseEnter?: () => void;
+  onMouseLeave?: () => void;
 }
 
 export default function ListingCard({
   listing,
   highlighted = false,
+  hovered = false,
   onClick,
+  onMouseEnter,
+  onMouseLeave,
 }: ListingCardProps) {
   return (
     <a
@@ -21,10 +27,12 @@ export default function ListingCard({
       rel="noopener noreferrer"
       className="block focus:outline-none focus:ring-2 focus:ring-blue-500 rounded-xl"
       onClick={onClick}
+      onMouseEnter={onMouseEnter}
+      onMouseLeave={onMouseLeave}
     >
       <Card
         className={`overflow-hidden transition-shadow hover:shadow-lg cursor-pointer ${
-          highlighted ? "ring-2 ring-blue-500" : ""
+          highlighted ? "ring-2 ring-blue-500" : hovered ? "ring-2 ring-orange-400" : ""
         }`}
       >
         {/* Listing image */}

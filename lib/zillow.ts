@@ -138,8 +138,6 @@ export async function fetchZillowListings(
         isDebugRequest: false,
     };
 
-    console.log("Fetching Zillow listings with body:", JSON.stringify(body, null, 2));
-
     const res = await fetch(ZILLOW_ENDPOINT, {
         method: "PUT",
         headers: {
@@ -159,7 +157,6 @@ export async function fetchZillowListings(
     }
 
     const data = await res.json();
-    console.log("Raw Zillow response data:", JSON.stringify(data, null, 2));
     return parseListings(data);
 }
 

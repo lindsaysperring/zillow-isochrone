@@ -15,9 +15,25 @@ import {
 } from "@/components/ui/select";
 import type { SearchParams, SearchResult } from "@/lib/types";
 
+export interface FormValues {
+  address: string;
+  mode: SearchParams["mode"];
+  duration: number;
+  priceMin: number;
+  priceMax: string;
+  bedsMin: string;
+  bedsMax: string;
+  bathsMin: string;
+  parking: boolean;
+  laundry: boolean;
+  furnished: boolean;
+}
+
 interface SearchFormProps {
   onResults: (result: SearchResult) => void;
   onError: (message: string) => void;
+  onSearch?: (values: FormValues) => void;
+  initialValues?: Partial<FormValues>;
 }
 
 const TRANSPORT_MODES = [
@@ -27,20 +43,20 @@ const TRANSPORT_MODES = [
   { value: "transit", label: "🚌 Transit" },
 ] as const;
 
-export default function SearchForm({ onResults, onError }: SearchFormProps) {
+export default function SearchForm({ onResults, onError, onSearch, initialValues }: SearchFormProps) {
   const [isPending, startTransition] = useTransition();
 
-  const [address, setAddress] = useState("");
-  const [mode, setMode] = useState<SearchParams["mode"]>("drive");
-  const [duration, setDuration] = useState(30);
-  const [priceMin, setPriceMin] = useState(0);
-  const [priceMax, setPriceMax] = useState<string>("3000");
-  const [bedsMin, setBedsMin] = useState<string>("");
-  const [bedsMax, setBedsMax] = useState<string>("");
-  const [bathsMin, setBathsMin] = useState<string>("");
-  const [parking, setParking] = useState(false);
-  const [laundry, setLaundry] = useState(false);
-  const [furnished, setFurnished] = useState(false);
+  const [address, setAddress] = useState(initialValues?.address ?? "");
+  const [mode, setMode] = useState<SearchParams["mode"]>(initialValues?.mode ?? "drive");
+  const [duration, setDuration] = useState(initialValues?.duration ?? 30);
+  const [priceMin, setPriceMin] = useState(initialValues?.priceMin ?? 0);
+  const [priceMax, setPriceMax] = useState<string>(initialValues?.priceMax ?? "3000");
+  const [bedsMin, setBedsMin] = useState<string>(initialValues?.bedsMin ?? "");
+  const [bedsMax, setBedsMax] = useState<string>(initialValues?.bedsMax ?? "");
+  const [bathsMin, setBathsMin] = useState<string>(initialValues?.bathsMin ?? "");
+  const [parking, setParking] = useState(initialValues?.parking ?? false);
+  const [laundry, setLaundry] = useState(initialValues?.laundry ?? false);
+  const [furnished, setFurnished] = useState(initialValues?.furnished ?? false);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -63,6 +79,22 @@ export default function SearchForm({ onResults, onError }: SearchFormProps) {
       laundry,
       furnished,
     };
+
+    const formValues: FormValues = {
+      address: address.trim(),
+      mode,
+      duration,
+      priceMin,
+      priceMax,
+      bedsMin,
+      bedsMax,
+      bathsMin,
+      parking,
+      laundry,
+      furnished,
+    };
+
+    onSearch?.(formValues);
 
     startTransition(async () => {
       try {

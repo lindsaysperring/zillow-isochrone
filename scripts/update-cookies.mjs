@@ -77,7 +77,15 @@ if (!cookieValue) {
 }
 
 // Strip a leading "Cookie: " prefix in case the user copied the full header line
-const cleaned = cookieValue.replace(/^cookie:\s*/i, "");
+const stripped = cookieValue.replace(/^cookie:\s*/i, "");
+
+// Extract only the allowed cookies
+const ALLOWED_COOKIES = ["_pxvid", "pxcts", "zguid", "zgsession", "AWSALB", "AWSALBCORS", "JSESSIONID"];
+const cleaned = stripped
+  .split(";")
+  .map((c) => c.trim())
+  .filter((c) => ALLOWED_COOKIES.some((name) => c.startsWith(name + "=")))
+  .join("; ");
 
 const action = updateEnvFile(cleaned);
 console.log(`✓ ${KEY} ${action} in .env.local`);
