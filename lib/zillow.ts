@@ -182,7 +182,7 @@ function parseListings(data: unknown): ZillowListing[] {
     for (const item of mapResults) {
         const r = item as Record<string, unknown>;
 
-        const zpid = String(r.zpid ?? r.id ?? "");
+        const zpid = String(r.zpid ?? r.plid ?? "");
         if (!zpid) continue;
 
         const latLng = r.latLong as { latitude?: number; longitude?: number } | undefined;
